@@ -1,3 +1,16 @@
+
+<p align="center">
+  <a href="https://github.com/jinjiofficial/JIT-Vault/releases/latest">
+    <img src="https://img.shields.io/badge/DOWNLOAD-WINDOWS%20x64-435BD8?style=for-the-badge&logo=windows&logoColor=white" alt="Download JIT VAULT">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/jinjiofficial/JIT-Vault/releases">
+    View all releases
+  </a>
+</p>
+
 # JIT VAULT
 
 ## 한국어 안내
