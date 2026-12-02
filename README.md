@@ -1,13 +1,13 @@
 
 <p align="center">
   <a href="https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.0.0/JIT-VAULT.exe">
-    <img src="https://img.shields.io/badge/DOWNLOAD-WINDOWS%20x64-435BD8?style=for-the-badge&logo=windows&logoColor=white" alt="Download JIT VAULT">
+    <img src="https://img.shields.io/badge/DOWNLOAD-WINDOWS%20x64-435BD8?style=for-the-badge&logo=windows&logoColor=white" alt="Download JIT VAULT/JIT VAULT 다운로드하기">
   </a>
 </p>
 
 <p align="center">
   <a href="https://github.com/jinjiofficial/JIT-Vault/releases">
-    View all releases
+    View all releases/모든 릴리즈 보기
   </a>
 </p>
 
@@ -18,7 +18,7 @@
 
 JIT VAULT는 서버나 클라우드 계정 없이 기기 안에서만 동작하는 Python 데스크톱 비밀번호 관리자입니다. AEGIS 보안 모델(Identity, Integrity, Guard, Monitor, Vault)을 적용하며, 보관함은 Argon2id와 AES-256-GCM으로 암호화됩니다. 마스터 비밀번호와 저장 비밀번호는 파일에 평문으로 저장하지 않습니다.
 
-기본 화면 언어는 영어이며, 오른쪽 위의 **English / 한국어** 전환 버튼으로 한b국어 인터페이스를 사용할 수 있습니다. 새 보관함을 만들고, 긴 고유 마스터 비밀번호를 사용하세요. 백업은 암호화된 `.jvault` 파일 복사본만 만들며 마스터 비밀번호를 잊으면 복구할 수 없습니다.
+기본 화면 언어는 영어이며, 오른쪽 위의 **English / 한국어** 전환 버튼으로 한국어 인터페이스를 사용할 수 있습니다. 새 보관함을 만들고, 긴 고유 마스터 비밀번호를 사용하세요. 백업은 암호화된 `.jvault` 파일 복사본만 만들며 마스터 비밀번호를 잊으면 복구할 수 없습니다.
 
 이 프로젝트는 독립적인 보안 감사를 아직 받지 않았습니다. 악성코드, 운영체제 클립보드 기록, 잠금 해제된 기기, 약한 마스터 비밀번호를 완전히 막을 수는 없습니다. 중요한 계정의 유일한 방어 수단으로 사용하기 전에는 반드시 별도 보안 검토를 받으세요.
 
@@ -104,3 +104,6 @@ pyinstaller --noconfirm --windowed --name JIT-VAULT --collect-all argon2 jit_vau
 ```
 
 Publish checksums (and ideally signed release artifacts) with every release. Do not claim the application is audited or use it for high-value accounts before an independent review.
+
+
+made by jinji_official with my codex
