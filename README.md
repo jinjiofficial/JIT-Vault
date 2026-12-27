@@ -2,7 +2,7 @@
 
 **JIT STUDIO · Windows x64 · C# / .NET 10 LTS / WinUI 3**
 
-[Windows x64 단일 실행 파일 / Download](https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.0/JIT-VAULT.exe) · [SHA-256](https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.0/SHA256SUMS.txt) · [All releases](https://github.com/jinjiofficial/JIT-Vault/releases)
+[공식 사이트 / Website](https://jinjiofficial.github.io/JIT-Vault/) · [Windows x64 단일 실행 파일 / Download](https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.0/JIT-VAULT.exe) · [SHA-256](https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.0/SHA256SUMS.txt) · [All releases](https://github.com/jinjiofficial/JIT-Vault/releases)
 
 ![한국어 다크 모드. 예시 계정만 표시한 보관함](docs/accounts.png)
 
