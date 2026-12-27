@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>JIT VAULT — 내 기기에만 저장하는 비밀번호 관리자</title>
-  <meta name="description" content="가입이나 클라우드 없이 비밀번호를 내 PC에 암호화해 보관하세요. JIT STUDIO의 오픈 소스 Windows용 비밀번호 관리자 JIT VAULT v1.1.0을 다운로드하세요.">
+  <meta name="description" content="가입이나 클라우드 없이 비밀번호를 내 PC에 암호화해 보관하세요. JIT STUDIO의 오픈 소스 Windows용 비밀번호 관리자 JIT VAULT v1.1.1을 다운로드하세요.">
   <meta name="theme-color" content="#050c14">
   <link rel="canonical" href="https://jinjiofficial.github.io/JIT-Vault/">
   <meta property="og:title" content="JIT VAULT — 비밀번호는 내 기기에만.">
@@ -55,13 +55,13 @@
     <section class="hero">
       <div class="wrap intro">
         <div class="lead">
-          <a class="version" href="https://github.com/jinjiofficial/JIT-Vault/releases/tag/v1.1.0"><i></i><span data-en="v1.1.0 released">v1.1.0 정식 출시</span><svg class="icon " aria-hidden="true"><use href="#i-chevron"/></svg></a>
+          <a class="version" href="https://github.com/jinjiofficial/JIT-Vault/releases/tag/v1.1.1"><i></i><span data-en="v1.1.1 released">v1.1.1 정식 출시</span><svg class="icon " aria-hidden="true"><use href="#i-chevron"/></svg></a>
           <h1><span data-en="Your passwords,">비밀번호는</span><br><strong data-en="on your device.">내 기기에만.</strong></h1>
           <p class="description"><span data-en="JIT VAULT encrypts your passwords in a local file on your PC.">JIT VAULT는 내 PC에 비밀번호를 암호화해 저장합니다.</span>
             <span data-en="No account, cloud storage or internet connection needed.">회원가입도, 클라우드도, 인터넷 연결도 필요 없습니다.</span></p>
           <div class="actions">
-        <a class="button primary" href="https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.0/JIT-VAULT.exe" download="JIT-VAULT.exe"><svg class="icon " aria-hidden="true"><use href="#i-win"/></svg><span data-en="Download for Windows">Windows용 다운로드</span><svg class="icon " aria-hidden="true"><use href="#i-down"/></svg></a>
-        <a class="button secondary" href="https://github.com/jinjiofficial/JIT-Vault/releases/tag/v1.1.0"><span data-en="View release">릴리스 보기</span><svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="button primary" href="https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.1/JIT-VAULT.exe" download="JIT-VAULT.exe"><svg class="icon " aria-hidden="true"><use href="#i-win"/></svg><span data-en="Download for Windows">Windows용 다운로드</span><svg class="icon " aria-hidden="true"><use href="#i-down"/></svg></a>
+        <a class="button secondary" href="https://github.com/jinjiofficial/JIT-Vault/releases/tag/v1.1.1"><span data-en="View release">릴리스 보기</span><svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
           <div class="meta"><span>Windows x64</span><span>69.7 MiB</span><span data-en="No installation">설치 없이 실행</span><a href="#checksum">SHA-256</a></div>
         </div>
@@ -75,7 +75,7 @@
     <section id="features" class="features">
       <div class="wrap points">
         <article><svg class="icon " aria-hidden="true"><use href="#i-local"/></svg><h2 data-en="Local storage">로컬 저장</h2><p data-en="Choose where your encrypted vault and backups live.">보관함과 암호화된 백업을 원하는 위치에 직접 저장합니다.</p></article>
-        <article><svg class="icon " aria-hidden="true"><use href="#i-shield"/></svg><h2 data-en="Encryption">인증 암호화</h2><p data-en="Argon2id derives the key. AES-256-GCM protects your data.">Argon2id와 AES‑256‑GCM으로 계정 정보를 보호합니다.</p></article>
+        <article><svg class="icon " aria-hidden="true"><use href="#i-shield"/></svg><h2 data-en="Encryption">인증 암호화</h2><p data-en="Choose a master password or Windows protection. Both use AES-256-GCM.">비밀번호와 Windows 계정 방식 모두 AES‑256‑GCM을 사용합니다.</p></article>
         <article><svg class="icon " aria-hidden="true"><use href="#i-lock"/></svg><h2 data-en="Automatic lock">자동 잠금</h2><p data-en="Your vault locks after five minutes of inactivity.">5분간 입력이 없으면 보관함이 자동으로 잠깁니다.</p></article>
         <article><svg class="icon " aria-hidden="true"><use href="#i-source"/></svg><h2 data-en="Open source">오픈 소스</h2><p data-en="Read the source on GitHub under the MIT license.">MIT 라이선스로 공개된 소스 코드를 GitHub에서 확인할 수 있습니다.</p></article>
       </div>
@@ -109,14 +109,14 @@
           <div class="eyebrow">SECURITY</div>
           <h2 data-en="Verify your download">다운로드 파일 확인하기</h2>
           <p data-en="The Windows executable is unsigned. JIT VAULT has not been independently audited. A matching hash verifies file contents, not publisher identity.">Windows 실행 파일에는 코드 서명이 없으며, JIT VAULT는 독립 보안 감사를 받지 않았습니다. 해시가 일치해도 게시자의 신원까지 보증하지는 않습니다.</p>
-          <a class="inline" href="https://github.com/jinjiofficial/JIT-Vault/blob/v1.1.0/THREAT_MODEL.md"><span data-en="Read the threat model">보안 설계와 한계 알아보기</span><svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="inline" href="https://github.com/jinjiofficial/JIT-Vault/blob/v1.1.1/THREAT_MODEL.md"><span data-en="Read the threat model">보안 설계와 한계 알아보기</span><svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
         <div id="checksum">
-          <div class="sumtitle"><svg class="icon " aria-hidden="true"><use href="#i-shield"/></svg> SHA-256 <small>v1.1.0</small></div>
+          <div class="sumtitle"><svg class="icon " aria-hidden="true"><use href="#i-shield"/></svg> SHA-256 <small>v1.1.1</small></div>
           <p data-en="In the download folder, run this command in PowerShell and compare the result with the hash below.">다운로드 폴더에서 PowerShell로 아래 명령을 실행한 뒤 결과를 대조하세요.</p>
           <div class="command"><code>Get-FileHash .\JIT-VAULT.exe -Algorithm SHA256</code><button type="button" id="copy" hidden aria-label="명령어 복사"><svg class="icon " aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></button></div>
-          <code class="digest">1169b79fceccbd302a5c66f24d3893503b52aff06fdb4ec6df501b19c82b4225</code>
-          <a class="inline" href="https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.0/SHA256SUMS.txt">SHA256SUMS.txt <svg class="icon " aria-hidden="true"><use href="#i-down"/></svg></a>
+          <code class="digest">39d7947193fbc95b597d533d75d144bc68539a8b5453631c2a9514f12814ee79</code>
+          <a class="inline" href="https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.1/SHA256SUMS.txt">SHA256SUMS.txt <svg class="icon " aria-hidden="true"><use href="#i-down"/></svg></a>
         </div>
       </div>
     </section>
@@ -128,18 +128,20 @@
           <p data-en="Run JIT-VAULT.exe on Windows x64. It includes .NET and the Windows App SDK. macOS and Linux builds are not available.">Windows x64에서 JIT-VAULT.exe를 실행하면 됩니다. .NET과 Windows App SDK가 포함되어 있습니다. 현재 macOS와 Linux는 지원하지 않습니다.</p></details>
         <details><summary><span data-en="Can I open a v1.0.0 vault?">기존 v1.0.0 보관함도 열 수 있나요?</span><svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></summary>
           <p data-en="Yes, for standard JIT-VAULT-1 files up to 16 MiB. Make a copy first and open the writable copy. Unlocking updates the encrypted activity log.">공식 기본 설정으로 만든 16 MiB 이하의 JIT-VAULT-1 파일을 지원합니다. 잠금을 해제하면 활동 기록이 갱신되므로 원본을 보관하고 쓰기 가능한 복사본을 여세요.</p></details>
+        <details><summary><span data-en="Can I use it without a master password?">마스터 비밀번호 없이도 쓸 수 있나요?</span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+          <p data-en="When creating a vault, check Use Windows without a master password. Windows DPAPI protects a random encryption key. Anyone using the same Windows sign-in can reopen it. Earlier app versions cannot open this format.">새 보관함을 만들 때 ‘마스터 비밀번호 없이 사용’을 선택하세요. Windows DPAPI로 무작위 암호화 키를 보호합니다. 같은 Windows 계정으로 로그인한 사람이나 프로그램도 접근할 수 있습니다. 이 형식은 v1.1.1부터 지원합니다.</p></details>
         <details><summary><span data-en="What if I forget the master password?">마스터 비밀번호를 잊어버리면 어떻게 되나요?</span><svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></summary>
-          <p data-en="There is no recovery key or password reset. Even a backup needs the same master password. Choose a unique passphrase with at least 12 characters.">마스터 비밀번호는 재설정하거나 복구할 수 없습니다. 백업에도 같은 마스터 비밀번호가 필요합니다. 새 보관함에는 12자 이상의 고유한 암호를 설정하세요.</p></details>
+          <p data-en="There is no recovery key or password reset. Even a backup needs the same master password. New vaults accept 4 characters or more. Prefer at least 12.">마스터 비밀번호는 재설정하거나 복구할 수 없습니다. 백업에도 같은 마스터 비밀번호가 필요합니다. 새 마스터 비밀번호는 4자부터 설정할 수 있지만, 12자 이상을 권장합니다.</p></details>
         <details><summary><span data-en="How can I move to another PC?">다른 PC로 옮기려면 어떻게 하나요?</span><svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></summary>
-          <p data-en="Use Backup to save a new encrypted .jvault file on trusted storage. Keep the original and open the copy on your other Windows PC.">백업 메뉴에서 신뢰할 수 있는 저장 장치에 새 .jvault 파일을 만드세요. 원본은 보관하고 다른 Windows PC에서 복사본을 열면 됩니다.</p></details>
+          <p data-en="Standard backups retain their original protection. Before switching PCs or reinstalling Windows, use Settings to create and test a password-protected copy. Windows-protected files may need the original profile.">일반 백업은 원래 보호 방식을 유지합니다. Windows 계정 보호를 사용한다면 PC 이전이나 Windows 재설치 전에 설정에서 ‘보호 방식을 선택해 복사본 만들기’를 누르세요. 마스터 비밀번호를 설정한 복사본이 정상적으로 열리는지 확인한 뒤 옮기세요.</p></details>
       </div>
     </section>
     <section class="end">
       <div class="wrap">
         <h2 data-en="Get JIT VAULT">JIT VAULT 다운로드</h2>
         <div class="actions">
-        <a class="button primary" href="https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.0/JIT-VAULT.exe" download="JIT-VAULT.exe"><svg class="icon " aria-hidden="true"><use href="#i-win"/></svg><span data-en="Download for Windows">Windows용 다운로드</span><svg class="icon " aria-hidden="true"><use href="#i-down"/></svg></a>
-        <a class="button secondary" href="https://github.com/jinjiofficial/JIT-Vault/releases/tag/v1.1.0"><span data-en="View release">릴리스 보기</span><svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="button primary" href="https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.1/JIT-VAULT.exe" download="JIT-VAULT.exe"><svg class="icon " aria-hidden="true"><use href="#i-win"/></svg><span data-en="Download for Windows">Windows용 다운로드</span><svg class="icon " aria-hidden="true"><use href="#i-down"/></svg></a>
+        <a class="button secondary" href="https://github.com/jinjiofficial/JIT-Vault/releases/tag/v1.1.1"><span data-en="View release">릴리스 보기</span><svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
         <a class="all" href="https://github.com/jinjiofficial/JIT-Vault/releases"><span data-en="All releases">모든 릴리스 보기</span><svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
@@ -149,8 +151,8 @@
   <footer class="wrap">
     <a href="#top" class="brand"><img width="36" height="36" src="assets/mark.svg" alt="">JIT VAULT</a>
     <span>© 2026 JIT STUDIO</span>
-    <a href="https://github.com/jinjiofficial/JIT-Vault/blob/v1.1.0/LICENSE">MIT License</a>
-    <a href="https://github.com/jinjiofficial/JIT-Vault/blob/v1.1.0/docs/VERIFICATION.md" data-en="Test report">검증 보고서</a>
+    <a href="https://github.com/jinjiofficial/JIT-Vault/blob/v1.1.1/LICENSE">MIT License</a>
+    <a href="https://github.com/jinjiofficial/JIT-Vault/blob/v1.1.1/docs/VERIFICATION.md" data-en="Test report">검증 보고서</a>
     <a href="https://github.com/jinjiofficial/JIT-Vault">GitHub</a>
   </footer>
 </body>
