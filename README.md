@@ -1,12 +1,14 @@
-# JIT VAULT 1.1.1
+# JIT VAULT 1.1.2
 
 **JIT STUDIO · Windows x64 · C# / .NET 10 LTS / WinUI 3**
 
-[공식 사이트 / Website](https://jinjiofficial.github.io/JIT-Vault/) · [Windows x64 단일 실행 파일 / Download](https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.1/JIT-VAULT.exe) · [SHA-256](https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.1/SHA256SUMS.txt) · [All releases](https://github.com/jinjiofficial/JIT-Vault/releases)
+[공식 사이트 / Website](https://jinjiofficial.github.io/JIT-Vault/) · [Windows x64 단일 실행 파일 / Download](https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.2/JIT-VAULT.exe) · [SHA-256](https://github.com/jinjiofficial/JIT-Vault/releases/download/v1.1.2/SHA256SUMS.txt) · [All releases](https://github.com/jinjiofficial/JIT-Vault/releases)
 
 ![한국어 다크 모드. 예시 계정만 표시한 보관함](docs/accounts.png)
 
 ## 한국어
+
+**v1.1.2**는 항목이 들어 있는 기존 보관함을 열 때의 화면 전환을 수정합니다. 별도 파일 변환이 필요 없습니다. 원본을 보관하고 복사본으로 먼저 확인하세요. 문제가 계속되면 비밀번호나 보관함을 공유하지 말고 화면에 표시되는 오류 코드만 알려 주세요.
 
 JIT VAULT는 계정 가입, 외부 서버, 클라우드 동기화 없이 로컬 파일로 사용하는 비밀번호 관리자입니다. .NET과 Windows App SDK를 포함한 단일 실행 파일입니다. 처음 실행할 때 런타임 파일이 사용자별 폴더에 풀립니다. Python이나 추가 런타임 설치는 필요 없습니다.
 
@@ -27,6 +29,8 @@ JIT VAULT는 계정 가입, 외부 서버, 클라우드 동기화 없이 로컬 
 암호화된 파일은 최대 16 MiB입니다. 공식 버전과 다른 KDF 설정, 확장 필드가 있는 자체 제작 파일은 거부될 수 있습니다. 클립보드 삭제는 최선의 노력으로 수행되며 외부 클립보드 프로그램의 복사본까지 지울 수 없습니다. 독립 보안 감사를 받지 않았습니다. [위협 모델과 한계](THREAT_MODEL.md) 및 [기능 비교와 검증 범위](docs/VERIFICATION.md)를 먼저 확인하세요.
 
 ## English
+
+**v1.1.2** changes how populated vaults open. No file conversion is needed. Try a copy first. If the problem persists, share the displayed error code only, never your vault or password.
 
 A local password manager for Windows x64. No account, sync service, telemetry client or remote key store. The self-contained EXE bundles .NET and the Windows App SDK. Dependencies are extracted at launch. The executable is unsigned. Check the release checksum before use. A matching hash does not authenticate the publisher.
 

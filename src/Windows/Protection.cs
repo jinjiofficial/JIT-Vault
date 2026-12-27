@@ -54,6 +54,11 @@ internal sealed partial class Shell
             Refresh();
         }
 
+        internal void SetEnabled(bool enabled)
+        {
+            master.IsEnabled = confirm.IsEnabled = noPassword.IsEnabled = enabled;
+        }
+
         internal void Clear() => master.Password = confirm.Password = "";
 
         internal string? Validate()

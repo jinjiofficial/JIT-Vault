@@ -7,6 +7,37 @@ namespace JitVault.Desktop;
 // Opt-in, separate test build only. Never reads an existing vault or the clipboard.
 internal sealed partial class Shell
 {
+    private AccessFields? testFields;
+    private Action? testSubmit;
+    private bool simulateViewError;
+    private VaultSession? failedSession;
+
+    partial void OnUnlockForm(AccessFields fields, Action submit)
+    {
+        testFields = fields;
+        testSubmit = submit;
+    }
+
+    partial void BeforeAccountDisplay()
+    {
+        if (!simulateViewError) return;
+        simulateViewError = false;
+        failedSession = vault;
+        throw new InvalidOperationException("Simulated UI failure");
+    }
+
+    private async Task TestSubmit(string password, bool expectSuccess)
+    {
+        await Task.Delay(150);
+        testFields!.SubmitField.Password = password;
+        testSubmit!();
+        if (!busy) throw new Exception("Submit never started");
+        testSubmit!(); // Double-click while the worker is still running.
+        for (int i = 0; busy && i < 500; i++) await Task.Delay(20);
+        if (busy || (vault != null) != expectSuccess || testFields.SubmitField.Password.Length != 0)
+            throw new Exception("Unexpected unlock result");
+    }
+
     partial void RunViewChecks()
     {
         root.Loaded += async (_, _) =>
@@ -38,6 +69,39 @@ internal sealed partial class Shell
                 dark = true;
                 Welcome();
                 await Render("welcome");
+                // Exercise the same submission delegate as the button, before any
+                // empty-vault account page has been initialized.
+                selectedPath = Path.Combine(folder.FullName, "기존 파일 01.jvault");
+                using (var fixture = VaultSession.Create(selectedPath, "4217"u8.ToArray()))
+                {
+                    fixture.Save(new Entry("한글 🔑", "", "sample"));
+                    fixture.Save(new Entry("Studio", "test@example.org", "sample"));
+                }
+                selectedLocal = VaultSession.UsesWindowsProtection(selectedPath);
+                Welcome();
+                var before = File.ReadAllBytes(selectedPath);
+                await TestSubmit("1111", false);
+                using (File.Create(selectedPath + ".lockfile", 64, FileOptions.DeleteOnClose))
+                    await TestSubmit("4217", false);
+                if (!before.SequenceEqual(File.ReadAllBytes(selectedPath)))
+                    throw new Exception("Failed unlock changed original");
+                await TestSubmit("4217", true);
+                if (vault!.Entries.Count != 2) throw new Exception("Missing accounts");
+                await Render("populated");
+                Lock();
+                simulateViewError = true;
+                await TestSubmit("4217", false);
+                if (failedSession == null || failedSession.Entries.Count != 0)
+                    throw new Exception("Unexpected retained session");
+                await Render("failure");
+                await TestSubmit("4217", true);
+                for (int i = 0; i < 42; i++) vault!.Save(new Entry("Account " + i, "test", "demo"));
+                Lock();
+                await TestSubmit("4217", true);
+                await Render("many");
+                ShowPage(Section.Accounts, 43);
+                await Render("last");
+                Lock();
                 selectedPath = Path.Combine(folder.FullName, "Studio.jvault");
                 creating = true;
                 Welcome();
@@ -119,6 +183,9 @@ internal sealed partial class Shell
                 Tick();
                 if (vault != null) throw new Exception("Local lock failed");
                 await Render("local-relocked");
+                await TestSubmit("", true);
+                if (!vault!.IsLocal) throw new Exception("Expected Windows protection");
+                Lock();
                 File.AppendAllText(log, "PASS\n");
             }
             catch (Exception e) { File.AppendAllText(log, e.ToString()); }

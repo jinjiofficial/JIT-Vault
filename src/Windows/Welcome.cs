@@ -50,7 +50,7 @@ internal sealed partial class Shell
         body.Width = 340;
         body.HorizontalAlignment = H.Center;
         body.VerticalAlignment = V.Center;
-        var controls = Rows(tools, Scroll(body), Split(Eyebrow("JIT STUDIO"), Label("v1.1.1", 12, Muted)));
+        var controls = Rows(tools, Scroll(body), Split(Eyebrow("JIT STUDIO"), Label("v1.1.2", 12, Muted)));
         controls.Padding = new Thickness(22, 18, 22, 22);
         var frame = Split(left, controls, 0, 400);
         frame.ColumnDefinitions[0].Width = new GridLength(0.84, GridUnitType.Star);
@@ -74,44 +74,33 @@ internal sealed partial class Shell
                 warning.Text = text;
                 warning.Visibility = Visibility.Visible;
             }
-            async void Submit()
+            void Submit()
             {
-                if (busy) return;
+                if (busy || closed || vault != null || page.Child != frame) return;
                 if (fields.Validate() is string message) { Warn(message); return; }
                 bool local = fields.WindowsOnly;
                 busy = true;
                 controls.IsHitTestVisible = false;
                 foreach (var b in tools.Children.OfType<Button>()) b.IsEnabled = false;
-                var bytes = fields.TakePassword();
-                fields.View.Visibility = Visibility.Collapsed;
+                fields.SetEnabled(false);
                 warning.Foreground = Accent;
                 Warn(T("Working…", "처리 중…"));
-                try
+
+                // The form is still mounted on failure only. Never touch its controls
+                // after the window closes or the accounts view replaces it.
+                void Failed(Exception error)
                 {
-                    var opened = await Task.Run(() => local
-                        ? (create ? VaultSession.CreateLocal(path, UserKeys) : VaultSession.OpenLocal(path, UserKeys))
-                        : (create ? VaultSession.Create(path, bytes) : VaultSession.Open(path, bytes)));
-                    if (closed) { opened.Dispose(); return; }
-                    vault = opened;
-                    selectedPath = path;
-                    selectedLocal = opened.IsLocal;
-                    creating = false;
-                    lastInput = Environment.TickCount64;
-                    ShowPage(Section.Accounts);
-                }
-                catch (Exception error) when (error is UnlockException or IOException or UnauthorizedAccessException)
-                {
-                    warning.Foreground = Danger;
-                    Warn(create && File.Exists(path) ? T("Choose a new file name.", "새 파일 이름을 선택하세요.") : AccessError(error, local));
-                }
-                finally
-                {
-                    busy = false;
-                    fields.View.Visibility = Visibility.Visible;
+                    fields.SetEnabled(true);
                     controls.IsHitTestVisible = true;
                     foreach (var b in tools.Children.OfType<Button>()) b.IsEnabled = true;
+                    warning.Foreground = Danger;
+                    Warn(create && File.Exists(path)
+                        ? T("Choose a new file name.", "새 파일 이름을 선택하세요.")
+                        : OpenError(error, local));
                 }
+                StartUnlock(path, create, local, fields.TakePassword(), Failed);
             }
+            OnUnlockForm(fields, Submit);
             var back = ButtonFor(T("Back", "뒤로"), "back", ReturnHome, small: true);
             back.HorizontalAlignment = H.Left;
             body.Children.Add(back);
@@ -122,7 +111,12 @@ internal sealed partial class Shell
             var action = create ? T("Create vault", "보관함 만들기") :
                 selectedLocal ? T("Open with Windows", "Windows 계정으로 열기") : T("Unlock", "잠금 해제");
             body.Children.Add(ButtonFor(action, "arrow", Submit, "primary"));
-            fields.SubmitField.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Enter) Submit(); };
+            fields.SubmitField.KeyDown += (_, e) =>
+            {
+                if (e.Key != Windows.System.VirtualKey.Enter) return;
+                e.Handled = true;
+                Submit();
+            };
             Fade(body);
         }
 
@@ -138,8 +132,13 @@ internal sealed partial class Shell
                 creating = create;
                 Form(path, create);
             }
-            catch (Exception error) when (error is UnlockException or IOException or UnauthorizedAccessException)
-            { Notify(Error(error)); }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                selectedPath = null;
+                creating = selectedLocal = false;
+                Welcome();
+                Notify(OpenError(error, false));
+            }
         }
         body.Children.Add(Eyebrow(T("LOCAL VAULT", "로컬 보관함"), Accent));
         body.Children.Add(Stack(9, Label(T("Your vault", "보관함 시작하기"), 34, null, 650),

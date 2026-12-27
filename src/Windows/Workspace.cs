@@ -1,15 +1,5 @@
 namespace JitVault.Desktop;
 
-[WinRT.GeneratedBindableCustomProperty]
-public sealed partial class AccountRow(int index, Entry source)
-{
-    public int Index { get; } = index;
-    public string Site { get; } = source.Site;
-    public string User { get; } = source.Username;
-    public string Initial { get; } = System.Globalization.StringInfo.GetNextTextElement(source.Site).ToUpperInvariant();
-    public override string ToString() => Site;
-}
-
 internal sealed partial class Shell
 {
     private enum Section { Accounts, Generator, Activity, Settings }
@@ -76,27 +66,49 @@ internal sealed partial class Shell
         };
         AutomationProperties.SetName(search, search.PlaceholderText);
         var count = Eyebrow("");
-        var list = new ListView { ItemTemplate = (DataTemplate)Application.Current.Resources["AccountRow"],
-            SelectionMode = ListViewSelectionMode.Single, IsMultiSelectCheckBoxEnabled = false };
-        list.Resources["ListViewItemBackgroundSelected"] = Tint;
-        list.Resources["ListViewItemBackgroundSelectedPointerOver"] = Tint;
-        list.Resources["ListViewItemSelectionIndicatorBrush"] = Accent;
+        // A bounded page of concrete controls avoids binding and selecting a virtualized
+        // ListView while the unlock view is still attached. No password is a row property.
+        const int pageSize = 40;
+        var rows = Stack(3);
+        var scroll = Scroll(rows);
+        var paging = new Border { Visibility = Visibility.Collapsed };
+        var matches = Array.Empty<int>();
+        int start = 0;
+        Button? highlighted = null;
         var detail = new Border();
         var heading = Stack(16, search, count);
         heading.Margin = new Thickness(5, 5, 5, 12);
-        var column = Card(Rows(heading, list), 11);
+        var column = Card(Rows(heading, scroll, paging), 11);
         var grid = Split(column, Scroll(detail), 18, 310);
         grid.ColumnDefinitions[0].Width = new GridLength(0.73, GridUnitType.Star);
         grid.ColumnDefinitions[0].MinWidth = 190;
 
-        void Select()
+        void Select(int index, Button button)
+        {
+            if (session != vault || index < 0 || index >= session.Entries.Count) return;
+            if (highlighted != null)
+            {
+                highlighted.Background = Surface;
+                highlighted.BorderBrush = Surface;
+            }
+            highlighted = button;
+            button.Background = Tint;
+            button.BorderBrush = Accent;
+            detail.Child = Details(index);
+            if (detail.IsLoaded) Fade(detail);
+        }
+
+        void Populate(int wanted)
         {
             if (session != vault) return;
-            if (list.SelectedItem is AccountRow row)
-                detail.Child = Details(row.Index);
-            else
+            var entries = session.Entries;
+            rows.Children.Clear();
+            highlighted = null;
+            paging.Child = null;
+            paging.Visibility = Visibility.Collapsed;
+            if (matches.Length == 0)
             {
-                bool empty = session.Entries.Count == 0;
+                bool empty = entries.Count == 0;
                 var message = Stack(14, Icon(empty ? "key" : "search", Accent, 34),
                     Label(empty ? T("No passwords yet", "아직 비밀번호가 없습니다") : T("No results", "검색 결과가 없습니다"), 19, null, 600),
                     Label(empty ? T("Add your first account to this vault.", "첫 번째 계정을 추가해 보세요.") :
@@ -105,27 +117,68 @@ internal sealed partial class Shell
                 foreach (FrameworkElement item in message.Children) item.HorizontalAlignment = H.Center;
                 if (empty) message.Children.Add(ButtonFor(T("Add entry", "항목 추가"), "plus", () => Edit(null)));
                 detail.Child = Card(message, 28);
+                return;
             }
-            Fade(detail);
+
+            start = Math.Clamp(wanted, 0, matches.Length - 1) / pageSize * pageSize;
+            int end = Math.Min(start + pageSize, matches.Length);
+            for (int position = start; position < end; position++)
+            {
+                int index = matches[position];
+                var row = AccountButton(entries[index]);
+                row.Click += (_, _) => Select(index, row);
+                rows.Children.Add(row);
+                if (position == wanted) Select(index, row);
+            }
+            if (matches.Length > pageSize)
+            {
+                var prev = ButtonFor(T("Previous", "이전"), "back", () => Populate(start - pageSize), small: true);
+                var next = ButtonFor(T("Next", "다음"), "arrow", () => Populate(start + pageSize), small: true);
+                prev.IsEnabled = start > 0;
+                next.IsEnabled = end < matches.Length;
+                paging.Child = Split(Label($"{start + 1}–{end}", 12, Muted), Row(2, prev, next), 2);
+                paging.Visibility = Visibility.Visible;
+            }
+            if (scroll.IsLoaded) scroll.ChangeView(null, 0, null, true);
         }
 
         void Filter(int index)
         {
             if (session != vault) return;
-            var entries = session.Entries;
-            var rows = session.Search(search.Text).Select(i => new AccountRow(i, entries[i])).ToList();
-            count.Text = T($"ACCOUNTS   {rows.Count}", $"계정   {rows.Count}");
-            list.ItemsSource = rows;
-            list.SelectedItem = rows.Find(x => x.Index == index) ?? rows.FirstOrDefault();
-            if (list.SelectedItem != null) list.ScrollIntoView(list.SelectedItem);
-            Select();
+            matches = session.Search(search.Text).ToArray();
+            count.Text = T($"ACCOUNTS   {matches.Length}", $"계정   {matches.Length}");
+            Populate(Math.Max(0, Array.IndexOf(matches, index)));
         }
 
-        list.Unloaded += (_, _) => list.ItemsSource = null;
         Filter(selected);
+        if (selected > 0 && highlighted is Button selectedRow)
+            selectedRow.Loaded += (_, _) => { if (highlighted == selectedRow) selectedRow.StartBringIntoView(); };
         search.TextChanged += (_, _) => Filter(-1);
-        list.SelectionChanged += (_, _) => Select();
         return grid;
+    }
+
+    private Button AccountButton(Entry entry)
+    {
+        var initial = Label(System.Globalization.StringInfo.GetNextTextElement(entry.Site).ToUpperInvariant(),
+            16, Ink(0x72F5FB), 600);
+        initial.HorizontalAlignment = H.Center;
+        var badge = new Border { Width = 36, Height = 36, CornerRadius = new CornerRadius(11),
+            Background = Ink(0x204657), Child = initial };
+        var name = Label(entry.Site, 15, null, 600);
+        var user = Label(entry.Username, 12, Muted);
+        name.TextWrapping = user.TextWrapping = TextWrapping.NoWrap;
+        name.TextTrimming = user.TextTrimming = TextTrimming.CharacterEllipsis;
+        var row = new Button
+        {
+            Content = Split(badge, Stack(2, name, user), 12, 36),
+            HorizontalAlignment = H.Stretch, HorizontalContentAlignment = H.Stretch,
+            BorderThickness = new Thickness(3, 0, 0, 0), CornerRadius = new CornerRadius(7),
+            Padding = new Thickness(10, 10, 8, 10), Background = Surface, BorderBrush = Surface
+        };
+        row.Resources["ButtonBackgroundPointerOver"] = Tint;
+        row.Resources["ButtonBackgroundPressed"] = Line;
+        AutomationProperties.SetName(row, entry.Site);
+        return row;
     }
 
     private StackPanel Details(int index)
@@ -167,7 +220,7 @@ internal sealed partial class Shell
                         "마스터 비밀번호를 바꾸거나 Windows 계정으로 보호하려면 복사본을 만드세요."), 13, Muted),
                 ButtonFor(T("New copy with different protection", "보호 방식을 선택해 복사본 만들기"), "shield", ProtectedCopy),
                 ButtonFor(T("Back up encrypted vault", "암호화된 보관함 백업"), "backup", Backup))),
-            Label("JIT STUDIO     /     JIT VAULT     1.1.1", 12, Muted));
+            Label("JIT STUDIO     /     JIT VAULT     1.1.2", 12, Muted));
         return Scroll(body);
     }
 

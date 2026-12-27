@@ -1,29 +1,12 @@
 <Application x:Class="JitVault.Desktop.App"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:local="using:JitVault.Desktop"
  xmlns:controls="using:Microsoft.UI.Xaml.Controls">
  <Application.Resources>
   <ResourceDictionary>
    <ResourceDictionary.MergedDictionaries>
     <controls:XamlControlsResources/>
    </ResourceDictionary.MergedDictionaries>
-   <DataTemplate x:Key="AccountRow">
-    <Grid ColumnSpacing="12" Padding="2,11">
-     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="36"/>
-      <ColumnDefinition Width="*"/>
-     </Grid.ColumnDefinitions>
-     <Border Width="36" Height="36" CornerRadius="11" Background="#204657">
-      <TextBlock Text="{Binding Initial}" Foreground="#72F5FB" VerticalAlignment="Center"
-                 HorizontalAlignment="Center" FontSize="16" FontWeight="SemiBold"/>
-     </Border>
-     <StackPanel Grid.Column="1" Spacing="2">
-      <TextBlock Text="{Binding Site}" TextTrimming="CharacterEllipsis" FontSize="15" FontWeight="SemiBold"/>
-      <TextBlock Text="{Binding User}" TextTrimming="CharacterEllipsis" FontSize="12" Opacity="0.76"/>
-     </StackPanel>
-    </Grid>
-   </DataTemplate>
   </ResourceDictionary>
  </Application.Resources>
 </Application>

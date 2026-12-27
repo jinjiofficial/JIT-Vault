@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/jinjiofficial/JIT-Vault/releases/tag/v1.1.2) — 2026-12-27
+
+- Addressed a report of termination when unlocking an existing, populated v1.1.1 vault. Transfer session ownership on the window dispatcher, ignore repeated submissions, and avoid reactivating detached password fields.
+- Render up to 40 account rows per page with explicit controls. Search still covers the entire vault. Initial presentation no longer binds a virtualized list or scrolls to a selection before loading.
+- On a caught presentation failure, dispose of the new session and return to a locked screen with a non-sensitive diagnostic code. No changes to the encrypted file format or cryptography.
+- The original crash could not be reproduced locally. See [verification](docs/VERIFICATION.md) for regression coverage and limitations.
+
 ## [1.1.1](https://github.com/jinjiofficial/JIT-Vault/releases/tag/v1.1.1) — 2026-12-27
 
 - New master passwords accept four or more characters. Twelve or more are recommended. Existing vaults still require their original credential.

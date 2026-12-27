@@ -1,4 +1,18 @@
-# 1.1.1 verification
+# 1.1.2 verification
+
+## 기존 보관함 열기
+
+v1.1.1에서 항목을 저장한 뒤 다시 열 때 비밀번호 입력 직후 종료되는 현상이 보고되었습니다. 테스트 PC에서 기존 버전의 동일한 종료 현상은 재현되지 않아 정확한 예외를 특정하지 못했습니다. 실제 사용자 파일이나 비밀번호는 사용하지 않았습니다.
+
+- v1.1.1 코드로 만든 테스트 파일의 복사본을 사용했습니다. 별도 단일 EXE Release 테스트 빌드에서 항목이 들어 있는 파일을 최초 화면으로 열고, 목록 렌더링과 재잠금을 총 10회 확인했습니다.
+- Debug WinUI 검사에서 20개 화면 상태를 렌더링했습니다. 비밀번호 오류와 쓰기 충돌 시 원본 유지, 중복 제출, 사용자 이름이 비어 있는 항목, 한글과 이모지, 44개 계정의 첫 페이지와 마지막 페이지, Windows 계정 방식의 재열기를 검사했습니다.
+- 화면 전환 실패를 모의해 세션의 항목 참조를 정리하고 잠금 화면으로 돌아온 뒤 정상적으로 재시도할 수 있는지 검사했습니다.
+
+## Unlock regression scope
+
+The original exit was not reproduced on the test PC. A separate instrumented Release single-file build opened a synthetic v1.1.1 fixture with a saved account, rendered the workspace and locked it ten times. The Debug harness exercises the submit delegate directly with synthetic data, including duplicate submissions, failed opens, an injected view failure, retry and paging. These are component checks, not a manual run of the file picker on the affected machine. No real user vaults were inspected. The release excludes the test hooks.
+
+## 1.1.1 verification
 
 ## 핫픽스 검증
 
