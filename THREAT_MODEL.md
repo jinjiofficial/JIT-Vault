@@ -1,26 +1,33 @@
-# Threat model
+# JIT VAULT 1.1.0 threat model
 
-## Assets to protect
+## 보호 범위
 
-* Entry passwords, usernames, and service names.
-* Master password (never persisted by the application).
-* Vault integrity and availability.
+기기의 운영체제와 사용자 계정을 신뢰할 수 있고 강한 마스터 비밀번호를 사용한다는 전제에서, 복사된 파일의 기밀성과 변조 탐지를 목표로 합니다. 파일 삭제, 예전 파일로의 교체, 약한 비밀번호, 악성코드, 잠금 해제 중의 화면·메모리 노출을 막을 수 없습니다. 마스터 비밀번호 복구 기능이 없으며 독립 보안 감사를 받지 않았습니다. 원본과 별도의 암호화 백업을 보관하세요.
 
-## Trust boundary and assumptions
+## Assets and trust boundary
 
-JIT VAULT is local-only. It assumes the user controls the device and filesystem permissions, obtains dependencies from trusted sources, and chooses a strong master password. The encrypted vault file and its backup may be copied by an attacker; they should not be modified without detection.
+Protect login details, master password, session key, activity metadata and integrity of the encrypted file. Assume a trusted Windows session, filesystem, dependencies and application binary. Treat vaults and backups as potentially copied or modified. The app supplies no server, cloud integration, analytics, password recovery, key escrow or plaintext export. Windows, storage providers and user-selected sync folders operate outside this boundary. Use a private local directory.
 
-## Mitigations
+## JIT-VAULT-1 compatibility
 
-| Threat | Mitigation | Remaining risk |
+The outer UTF-8 JSON contains `format`, `kdf`, `salt`, `nonce` and `ciphertext`. The last three fields use standard Base64. File name, size, modification times and the outer header are visible.
+
+| AEGIS area | Implementation and rationale | Residual risk |
 | --- | --- | --- |
-| Stolen vault file / offline guessing | Per-vault salt with Argon2id memory-hard key derivation, AES-256-GCM encryption | Weak master passwords remain guessable; tune KDF parameters as hardware changes. |
-| File modification | AES-GCM authentication and fixed associated data | Corruption is detected but cannot be repaired without a backup. |
-| Accidental plaintext storage | No plaintext export or password logging; encrypted opaque backup only | Users can still paste secrets into other apps or take screenshots. |
-| Forgotten password | No recovery or escrow mechanism by design | Vault is unrecoverable; keep tested encrypted backups. |
-| Inattentive unlocked session | Five-minute inactivity lock and best-effort clipboard clearing after 30 seconds | OS clipboard history, active malware, or someone at the keyboard may still capture data. |
-| Privacy loss through logs | Encrypted audit list stores only action and timestamp, never entry details | Event timing can still reveal usage patterns after unlock. |
+| Identity | UTF-8 password without normalization. Bouncy Castle Argon2id v1.3, 16 random salt bytes per vault, time_cost 3, memory_cost 65536 KiB, parallelism 2, hash_len 32. New vault UI requires 12 Unicode scalar values to discourage short passwords. Legacy nonempty passwords remain valid. | Attackers with a file can make offline guesses. Length alone does not ensure strength. |
+| Integrity | .NET AesGcm with a 256-bit key, fresh random 12-byte nonce per save, fixed AAD `JIT VAULT encrypted vault v1`. The 16-byte authentication tag follows ciphertext. Decryption precedes parsing of the inner JSON. | Authentication detects changed encrypted content. It cannot detect deletion or rollback to a valid older file. JSON whitespace is not authenticated. |
+| Guard | Derive once per session to avoid retaining the master password. Clear the password byte buffer, owned plaintext serialization buffers and pinned key using CryptographicOperations.ZeroMemory. Drop entry references on lock. Lock after five minutes without input or Ctrl+L. | UI strings, .NET copies, OS paging, crash dumps and library internals cannot be reliably erased. UI-thread stalls can delay timers. Unsubmitted edits are discarded on lock. |
+| Monitor | Inner JSON stores `entries` with site, username and password, plus `audit` with at and action. Only the last 100 events are retained. No entry detail, path or password is added to events. | An unlocked session exposes usage patterns. This log can be rolled back with the file and is not proof of identity. Lock still drops the key if its audit write fails. |
+| Vault | Same-directory temporary encrypted file, disk flush, then replace. A create-only sidecar lease coordinates v1.1.0 writers. A SHA-256 comparison against the opened file checks for external edits before replace and backup. New vaults and backups never overwrite existing files. | Failure can leave encrypted temporary files or a stale lease. Uncooperative writers can race the check. Hardware faults, remote filesystems and sync conflicts can defeat durability. Keep separate tested backups. |
 
-## Explicitly out of scope
+## Additional controls and limits
 
-This version does not defend against a compromised operating system, keyloggers, screen capture, memory inspection, malicious dependencies, physical coercion, cloud-sync conflicts, or sophisticated forensic recovery. It has not been independently audited. Do not use it as the sole safeguard for high-value accounts until that review and a release-security process are complete.
+- Validate the exact official profile before Argon2 allocation. Bound input and output to 16 MiB, check lengths and reject duplicate or unrecognized fields instead of discarding unsupported data. This limits resource use and prevents accidental format conversion. Custom Python settings and nonstandard variants may be rejected. Do not edit headers to force compatibility.
+- An incorrect password and authentication failure produce the same message. File access and write conflicts have separate messages. Opening, locking and copying a stored password attempt encrypted audit writes. Read-only media must be copied to writable storage first.
+- Windows clipboard history and roaming are explicitly opted out for app copy operations. After 30 seconds, on lock or normal exit, the app attempts to clear only an unchanged clipboard sequence. Other clients can read or retain data and a race between the check and clearing remains possible.
+- Only language and theme are stored in the app preference file under LocalAppData. Native file dialogs and the OS may maintain recent-file information. No application-managed list of vault paths is persisted.
+- Dependency lock files and release hashes help detect changes. The EXE is unsigned. Compromised distribution channels, malicious dependencies and replacement of extracted runtime files are outside the protection of vault encryption.
+
+## Out of scope
+
+Compromised operating systems, keyloggers, memory inspection, screen capture, physical coercion, forensic recovery and availability against destructive actors. No independent security review has been conducted. Avoid relying on this application as the only safeguard for high-value accounts until independently reviewed.

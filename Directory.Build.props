@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.1.0</Version>
+    <Company>JIT STUDIO</Company>
+    <Product>JIT VAULT</Product>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+</Project>

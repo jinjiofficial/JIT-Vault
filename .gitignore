@@ -8,3 +8,9 @@ dist/
 *.jvault
 *.bak
 .env
+bin/
+obj/
+.vs/
+*.user
+*.tmp
+*.lockfile

@@ -1,0 +1,50 @@
+# 1.1.0 verification
+
+## 기준과 변경 사항
+
+[공식 v1.0.0](https://github.com/jinjiofficial/JIT-Vault/tree/v1.0.0) 태그는 `75d7c1e`입니다. 작업 시작 시 main은 `1a723b4`였고 태그 이후에는 README만 변경됐습니다. Python 패키지의 메타데이터는 0.1.0으로 남아 있어 공개 릴리스와 태그를 비교 기준으로 삼았습니다. 원본의 코드, 테스트, 설치 파일은 내용 변경 없이 legacy 아래로 옮겼습니다. 기존 MIT 라이선스와 커밋 이력을 유지했습니다.
+
+| 기능 | Python v1.0.0 | C# v1.1.0 |
+| --- | --- | --- |
+| 보관함 | JSON, JIT-VAULT-1 | 공식 기본 프로필로 양방향 호환. 16 MiB 제한 |
+| 키 | 세션에서 마스터 비밀번호를 보관하고 저장 시 재파생 | 파생 키만 유지하고 잠금 시 지움 |
+| 인증 암호화 | argon2-cffi, cryptography | Bouncy Castle Argon2id, .NET AesGcm. AAD와 태그 배치 유지 |
+| 계정 | 추가, 검색, 수정, 삭제, 비밀번호 복사 | 모두 유지. 목록과 상세 분리, 사용자 이름 복사 추가 |
+| 생성기 | 20자, 네 가지 문자군 | 기본 20자. 12~64자 선택, 편집기에서 생성 가능 |
+| 잠금·클립보드 | 5분, 30초 | 시간 유지. Ctrl+L, 클립보드 변경 여부 확인 |
+| 활동 기록 | 최근 100개 암호화 | 기존 이벤트 유지, 전용 조회 화면 |
+| 저장·백업 | 임시 파일 교체, 암호화 복사 | 쓰기 충돌 검사, 원본 교체, 새 파일에만 백업 |
+| 화면 | CustomTkinter, 다크, 한국어·영어 | WinUI 3, 자체 벡터 아이콘, 라이트·다크, 언어 및 테마 기억 |
+
+## Executed checks
+
+Windows x64 build 26200, .NET SDK 10.0.405, Windows App SDK WinUI 2.7.2, Bouncy Castle 2.7.0, Python 3.14.2. All test credentials were synthetic.
+
+- Original pytest suite passed all four tests.
+- The interoperability run passed 32 .NET checks and two Python read-backs. It used the actual original implementation. Korean text, emoji, empty usernames, edits, audit actions, new files and a rewritten Python file were covered.
+- Other checks included wrong passwords, altered nonce/salt/tag, truncation, malformed header, oversized file, nonstandard KDF, fresh nonce, backup restoration, create collisions, busy and stale writers, failed-save rollback, audit retention, key-session disposal behavior, search and generator classes.
+- Debug-only WinUI render checks produced 10 images for welcome, unlock, empty vault, Korean dark accounts, English light accounts, history, generator, settings, compact layout and relock. The harness constructs picker and dialog components and advances the idle timestamp to test expiry. It does not simulate user input. Images in this directory show synthetic data.
+- Release build and single-file publish succeeded. The standalone process opened a responsive JIT VAULT window. NuGet reported no known vulnerabilities for the scanned direct and transitive packages at test time.
+
+## Reproduce
+
+From the repository root, use a Windows desktop session, .NET 10 SDK, Python 3.10+ and PowerShell.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r legacy/requirements.txt pytest
+$env:PYTHONPATH = "legacy/src"
+.\.venv\Scripts\python -m pytest -q legacy
+.\.venv\Scripts\python tests/interop.py
+dotnet package list --vulnerable --include-transitive
+dotnet build src/Windows -c Debug -p:ViewChecks=true
+$exe = (Get-ChildItem src/Windows/bin/Debug/*/win-x64/JIT-VAULT.exe).FullName
+& $exe | Out-Null
+Get-ChildItem "$env:TEMP/jit-view-*" | Sort-Object CreationTime -Descending | Select-Object -First 1
+```
+
+Check `result.txt` and the PNG files in that test directory. Rebuild without ViewChecks for everyday use. The render harness is excluded from Release builds.
+
+## Remaining validation
+
+No independent audit or code signature. Manual end-to-end picker, dialog, clipboard and screen-reader interactions, real multi-monitor DPI changes, a clean Windows 10 machine, long-duration stress and power-loss behavior remain unverified. The five-minute check simulated elapsed time. The app does not promise recovery from disk failure, unsupported vault variants or simultaneous changes by other programs. macOS and Linux are future targets.
