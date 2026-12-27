@@ -23,3 +23,10 @@ with tempfile.TemporaryDirectory() as folder:
     new, _, _ = load_vault(Path(folder) / "new.jvault", password)
     assert new.entries == [dict(site="수정", username="tester", password="🔒")]
     print("PASS new C# vault -> Python")
+    four, _, _ = load_vault(Path(folder) / "four.jvault", "1234")
+    assert four.entries[0]["site"] == "Demo"
+    print("PASS four-character password -> Python")
+    if sys.platform == "win32":
+        converted, _, _ = load_vault(Path(folder) / "portable.jvault", "새암호🌊")
+        assert converted.entries[1]["site"] == "Local"
+        print("PASS Windows-protected vault re-encrypted with password -> Python")

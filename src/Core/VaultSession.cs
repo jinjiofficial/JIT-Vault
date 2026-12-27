@@ -9,7 +9,9 @@ public sealed class UnlockException() : Exception("Check the master password or 
 public sealed class VaultSession : IDisposable
 {
     private readonly byte[] key = GC.AllocateArray<byte>(32, pinned: true);
-    private readonly byte[] salt;
+    private readonly byte[] keyInfo; // Password salt or Windows-protected random data key.
+    public bool IsLocal { get; }
+    public const int MinimumPasswordLength = 4;
     private byte[]? fingerprint;
     private Contents data = new([], []);
     private bool closed;
@@ -17,29 +19,87 @@ public sealed class VaultSession : IDisposable
     public IReadOnlyList<Entry> Entries => Array.AsReadOnly(data.Entries);
     public IReadOnlyList<AuditEvent> Audit => Array.AsReadOnly(data.Audit);
 
-    private VaultSession(string path, byte[] salt)
+    private VaultSession(string path, byte[] keyInfo, bool local)
     {
         FilePath = Path.GetFullPath(path);
-        this.salt = salt;
+        this.keyInfo = keyInfo;
+        IsLocal = local;
     }
 
-    public static VaultSession Open(string path, byte[] password) => Start(path, password, false);
-    public static VaultSession Create(string path, byte[] password) => Start(path, password, true);
+    public static bool UsesWindowsProtection(string path)
+    {
+        try { return VaultFormat.IsLocal(VaultFile.Read(path)); }
+        catch (Exception e) when (e is InvalidDataException or JsonException) { throw new UnlockException(); }
+    }
 
-    private static VaultSession Start(string path, byte[] password, bool create)
+    public static VaultSession Open(string path, byte[] password) => Start(path, password, false, null, null);
+    public static VaultSession Create(string path, byte[] password, VaultSession? source = null) =>
+        Start(path, password, true, null, source);
+
+    public static VaultSession CreateLocal(string path, ILocalKeyProtector protector, VaultSession? source = null) =>
+        Start(path, [], true, protector ?? throw new ArgumentNullException(nameof(protector)), source);
+    public static VaultSession OpenLocal(string path, ILocalKeyProtector protector) =>
+        Start(path, [], false, protector ?? throw new ArgumentNullException(nameof(protector)), null);
+
+    private static VaultSession Start(string path, byte[] password, bool create,
+        ILocalKeyProtector? protector, VaultSession? source)
     {
         VaultSession? session = null;
         try
         {
             byte[]? file = create ? null : VaultFile.Read(path);
-            Envelope? envelope = file is null ? null : VaultFormat.Parse(file);
-            session = new VaultSession(path, envelope?.Salt ?? RandomNumberGenerator.GetBytes(16));
-            VaultFormat.Derive(password, session.salt, session.key);
-            CryptographicOperations.ZeroMemory(password);
-            if (envelope is not null)
+            EncryptedPayload? payload = null;
+            if (protector is null)
             {
-                session.data = VaultFormat.Decode(envelope, session.key);
+                if (create)
+                {
+                    var remaining = password.AsSpan();
+                    int count = 0;
+                    while (!remaining.IsEmpty)
+                    {
+                        if (System.Text.Rune.DecodeFromUtf8(remaining, out _, out int used) != System.Buffers.OperationStatus.Done)
+                            throw new InvalidDataException();
+                        remaining = remaining[used..];
+                        count++;
+                    }
+                    if (count < MinimumPasswordLength) throw new InvalidDataException();
+                }
+                var e = file is null ? null : VaultFormat.Parse(file);
+                session = new VaultSession(path, e?.Salt ?? RandomNumberGenerator.GetBytes(16), false);
+                VaultFormat.Derive(password, session.keyInfo, session.key);
+                CryptographicOperations.ZeroMemory(password);
+                if (e != null) payload = new(e.Nonce, e.Ciphertext);
+            }
+            else if (file is null)
+            {
+                Span<byte> fresh = stackalloc byte[32];
+                try
+                {
+                    RandomNumberGenerator.Fill(fresh);
+                    var wrapped = protector.Wrap(fresh);
+                    if (wrapped.Length is 0 or > 4096) throw new CryptographicException();
+                    session = new VaultSession(path, wrapped, true);
+                    fresh.CopyTo(session.key);
+                }
+                finally { CryptographicOperations.ZeroMemory(fresh); }
+            }
+            else
+            {
+                var e = VaultFormat.ParseLocal(file);
+                session = new VaultSession(path, e.WrappedKey, true);
+                protector.Unwrap(e.WrappedKey, session.key);
+                payload = new(e.Nonce, e.Ciphertext);
+            }
+            if (payload != null)
+            {
+                session.data = VaultFormat.Decode(payload, session.key, session.IsLocal);
                 session.fingerprint = SHA256.HashData(file!);
+            }
+            if (source != null)
+            {
+                ObjectDisposedException.ThrowIf(source.closed, source);
+                VaultFile.Verified(source.FilePath, source.fingerprint!);
+                session.data = source.data;
             }
             session.Commit(session.data, create ? "vault_created" : "vault_unlocked");
             return session;
@@ -58,7 +118,7 @@ public sealed class VaultSession : IDisposable
     {
         ObjectDisposedException.ThrowIf(closed, this);
         next = next.WithEvent(action);
-        var bytes = VaultFormat.Encode(next, key, salt);
+        var bytes = VaultFormat.Encode(next, key, keyInfo, IsLocal);
         var hash = SHA256.HashData(bytes);
         VaultFile.Write(FilePath, bytes, fingerprint);
         fingerprint = hash;

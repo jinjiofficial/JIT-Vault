@@ -22,14 +22,18 @@ internal sealed record Contents(Entry[] Entries, AuditEvent[] Audit)
 }
 
 internal sealed record Kdf(string Name, int TimeCost, int MemoryCost, int Parallelism, int HashLen);
+internal sealed record EncryptedPayload(byte[] Nonce, byte[] Ciphertext);
+internal sealed record LocalEnvelope(string Format, byte[] WrappedKey, byte[] Nonce, byte[] Ciphertext);
 internal sealed record Envelope(string Format, Kdf Kdf, byte[] Salt, byte[] Nonce, byte[] Ciphertext);
 
 internal static class VaultFormat
 {
     internal const int MaxBytes = 16 * 1024 * 1024;
     private const string Format = "JIT-VAULT-1";
+    private const string LocalFormat = "JIT-VAULT-WINDOWS-1";
     private const int Tag = 16;
-    private static ReadOnlySpan<byte> Aad => "JIT VAULT encrypted vault v1"u8;
+    private static ReadOnlySpan<byte> Aad(bool local) => local
+        ? "JIT VAULT Windows DPAPI CurrentUser v1"u8 : "JIT VAULT encrypted vault v1"u8;
     private static readonly Kdf Profile = new("argon2id", 3, 65536, 2, 32);
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -40,6 +44,24 @@ internal static class VaultFormat
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         MaxDepth = 8
     };
+
+    // This is only a UI hint. The selected mode is validated again against the bytes we actually open.
+    internal static bool IsLocal(byte[] file)
+    {
+        using var doc = JsonDocument.Parse(file, new JsonDocumentOptions { MaxDepth = 8 });
+        return doc.RootElement.ValueKind == JsonValueKind.Object &&
+            doc.RootElement.TryGetProperty("format", out var format) &&
+            format.ValueKind == JsonValueKind.String && format.ValueEquals(LocalFormat);
+    }
+
+    internal static LocalEnvelope ParseLocal(byte[] file)
+    {
+        var e = JsonSerializer.Deserialize<LocalEnvelope>(file, Json);
+        if (e is null || e.Format != LocalFormat || e.WrappedKey.Length is 0 or > 4096 ||
+            e.Nonce.Length != 12 || e.Ciphertext.Length <= Tag)
+            throw new InvalidDataException();
+        return e;
+    }
 
     internal static Envelope Parse(byte[] file)
     {
@@ -63,14 +85,14 @@ internal static class VaultFormat
         generator.GenerateBytes(password, key);
     }
 
-    internal static Contents Decode(Envelope e, byte[] key)
+    internal static Contents Decode(EncryptedPayload e, byte[] key, bool local)
     {
         var plain = new byte[e.Ciphertext.Length - Tag];
         try
         {
             using var aes = new AesGcm(key, Tag);
             aes.Decrypt(e.Nonce, e.Ciphertext.AsSpan(0, plain.Length),
-                e.Ciphertext.AsSpan(plain.Length), plain, Aad);
+                e.Ciphertext.AsSpan(plain.Length), plain, Aad(local));
             var data = JsonSerializer.Deserialize<Contents>(plain, Json);
             if (data is null || data.Entries.Any(x => x is null) || data.Audit.Any(x => x is null))
                 throw new InvalidDataException();
@@ -79,7 +101,7 @@ internal static class VaultFormat
         finally { CryptographicOperations.ZeroMemory(plain); }
     }
 
-    internal static byte[] Encode(Contents data, byte[] key, byte[] salt)
+    internal static byte[] Encode(Contents data, byte[] key, byte[] keyInfo, bool local)
     {
         byte[] nonce = RandomNumberGenerator.GetBytes(12);
         byte[] plain = JsonSerializer.SerializeToUtf8Bytes(data, Json);
@@ -87,8 +109,10 @@ internal static class VaultFormat
         {
             byte[] cipher = new byte[plain.Length + Tag];
             using var aes = new AesGcm(key, Tag);
-            aes.Encrypt(nonce, plain, cipher.AsSpan(0, plain.Length), cipher.AsSpan(plain.Length), Aad);
-            var file = JsonSerializer.SerializeToUtf8Bytes(new Envelope(Format, Profile, salt, nonce, cipher), Json);
+            aes.Encrypt(nonce, plain, cipher.AsSpan(0, plain.Length), cipher.AsSpan(plain.Length), Aad(local));
+            var file = local
+                ? JsonSerializer.SerializeToUtf8Bytes(new LocalEnvelope(LocalFormat, keyInfo, nonce, cipher), Json)
+                : JsonSerializer.SerializeToUtf8Bytes(new Envelope(Format, Profile, keyInfo, nonce, cipher), Json);
             if (file.Length > MaxBytes) throw new IOException("Vault size limit exceeded.");
             return file;
         }

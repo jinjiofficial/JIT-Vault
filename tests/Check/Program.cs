@@ -28,6 +28,75 @@ try
         original.Save(new("added", "other", "값"));
         original.Lock();
     }
+    var shortFile = Path.Combine(root, "four.jvault");
+    foreach (var invalid in new[] { "", "123", "가나다", "a🔥b" })
+    {
+        var bytes = Encoding.UTF8.GetBytes(invalid);
+        Reject<UnlockException>(() => VaultSession.Create(shortFile, bytes), "minimum 4 Unicode characters");
+        Check(!File.Exists(shortFile) && bytes.All(b => b == 0), "no file, input wiped");
+    }
+    using (var four = VaultSession.Create(shortFile, "1234"u8.ToArray()))
+        four.Save(new("Demo", "user", "only-in-vault"));
+    Check(!VaultSession.UsesWindowsProtection(shortFile), "recognize password mode");
+    Reject<UnlockException>(() => VaultSession.Open(shortFile, "1235"u8.ToArray()), "wrong four characters");
+    using (var four = VaultSession.Open(shortFile, "1234"u8.ToArray()))
+        Check(four.Entries.Single().Site == "Demo", "four-digit master password");
+
+    if (OperatingSystem.IsWindows())
+    {
+        var user = new JitVault.Desktop.WindowsKeyProtector();
+        var localPath = Path.Combine(root, "windows.jvault");
+        var another = Path.Combine(root, "another.jvault");
+        var copyPath = Path.Combine(root, "copy.jvault");
+        var corrupt = Path.Combine(root, "damaged.jvault");
+        var restored = Path.Combine(root, "portable.jvault");
+        using var source = VaultSession.Open(shortFile, "1234"u8.ToArray());
+        var original = File.ReadAllBytes(shortFile);
+        using (var local = VaultSession.CreateLocal(localPath, user, source))
+        {
+            Check(source.Entries.SequenceEqual(local.Entries) && File.ReadAllBytes(shortFile).SequenceEqual(original),
+                "password -> Windows copy without touching source");
+            Reject<IOException>(() => VaultSession.CreateLocal(shortFile, user, source), "cannot overwrite");
+            local.Save(new("Local", "me", "private-example"));
+            local.Backup(copyPath);
+            Check(File.ReadAllBytes(copyPath).SequenceEqual(File.ReadAllBytes(localPath)), "encrypted local backup");
+            local.Lock();
+            Check(local.Entries.Count == 0, "local lock clears state");
+        }
+        var text = File.ReadAllText(localPath);
+        var env = JsonNode.Parse(text)!;
+        Check(VaultSession.UsesWindowsProtection(localPath) && !text.Contains("private-example")
+            && !text.Contains("only-in-vault") && env["kdf"] == null && env["wrapped_key"] != null,
+            "user-bound file contains no plaintext entry or password header");
+        using (var other = VaultSession.CreateLocal(another, user))
+        {
+            var otherEnv = JsonNode.Parse(File.ReadAllBytes(another))!;
+            Check(otherEnv["wrapped_key"]!.ToString() != env["wrapped_key"]!.ToString(), "distinct wrapped keys");
+            otherEnv["wrapped_key"] = env["wrapped_key"]!.DeepClone();
+            File.WriteAllText(corrupt, otherEnv.ToJsonString());
+            Reject<UnlockException>(() => VaultSession.OpenLocal(corrupt, user), "mixed keys rejected");
+        }
+        foreach (var field in new[] { "wrapped_key", "nonce", "ciphertext" })
+        {
+            var obj = JsonNode.Parse(text)!;
+            var bytes = Convert.FromBase64String(obj[field]!.ToString());
+            bytes[^1] ^= 1;
+            obj[field] = Convert.ToBase64String(bytes);
+            File.WriteAllText(corrupt, obj.ToJsonString());
+            Reject<UnlockException>(() => VaultSession.OpenLocal(corrupt, user), "tampered " + field);
+        }
+        Reject<UnlockException>(() => VaultSession.OpenLocal(shortFile, user), "no local fallback");
+        Reject<UnlockException>(() => VaultSession.Open(localPath, []), "no empty password fallback");
+        Check(File.ReadAllText(localPath) == text, "failed open leaves local file intact");
+        using var openedLocal = VaultSession.OpenLocal(localPath, user);
+        Check(openedLocal.Entries.Count == 2 && openedLocal.Entries[1].Password == "private-example", "DPAPI reopen");
+        using var localBackup = VaultSession.OpenLocal(copyPath, user);
+        Check(localBackup.Entries.SequenceEqual(openedLocal.Entries), "DPAPI restore with same user");
+        using (var portable = VaultSession.Create(restored, "새암호🌊"u8.ToArray(), openedLocal))
+            Check(portable.Entries.Count == 2 && !portable.IsLocal, "Windows -> password copy");
+        using var readBack = VaultSession.Open(restored, "새암호🌊"u8.ToArray());
+        Check(readBack.Entries.SequenceEqual(openedLocal.Entries), "four Unicode characters round-trip");
+    }
     var path = Path.Combine(root, "new.jvault");
     var backup = path + ".bak";
     var pw = Password();

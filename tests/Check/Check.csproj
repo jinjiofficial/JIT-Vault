@@ -4,4 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../../src/Core/Core.csproj" /></ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
+    <Compile Include="../../src/Windows/WindowsKeyProtector.cs" Link="WindowsKeyProtector.cs" />
+  </ItemGroup>
 </Project>

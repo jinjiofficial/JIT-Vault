@@ -1,4 +1,17 @@
-# 1.1.0 verification
+# 1.1.1 verification
+
+## 핫픽스 검증
+
+- Windows x64에서 .NET 검사 60개와 Python 재열기 4개, 원본 pytest 4개를 통과했습니다. 실제 Windows DPAPI CurrentUser를 사용했습니다.
+- 숫자 4자리, 유니코드 4자, 4자 미만 거부, 잘못된 비밀번호, Windows 계정 보호 보관함 생성과 재열기, 키·논스·인증 태그 변경 거부, 동일 계정 백업 복원, 서로 다른 보호 방식으로 복사 및 원본 보존을 확인했습니다.
+- Debug WinUI 검사에서 16개 화면을 렌더링했습니다. 제목 표시줄 색상, 체크박스 전환 시 입력값 지우기, 비밀번호 재확인, 두 방식의 자동 잠금을 확인했습니다. 시간 경과는 모의 처리했습니다.
+- 실제 다른 Windows 계정과 다른 PC, 운영체제 재설치 후 복원, 파일 선택 대화상자의 수동 전체 사용 흐름은 검증하지 않았습니다. Windows 계정 방식으로 만든 일반 백업은 다른 PC에서 열리지 않을 수 있습니다.
+
+## Hotfix coverage
+
+The 60 .NET checks include a real Windows DPAPI round trip, mode separation, four-character validation, tamper rejection and both copy directions. Four Python read-backs and four original tests passed. The Debug harness rendered 16 states and checked control validation, clearing, title colors and simulated idle lock. No real second user, Windows reinstallation, cross-machine restore or complete manual file-picker flow was tested.
+
+## 1.1.0 baseline verification
 
 ## 기준과 변경 사항
 

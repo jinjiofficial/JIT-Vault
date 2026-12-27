@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/jinjiofficial/JIT-Vault/releases/tag/v1.1.1) — 2026-12-27
+
+- New master passwords accept four or more characters. Twelve or more are recommended. Existing vaults still require their original credential.
+- Added an optional Windows-account checkbox. A random AES-256 key is protected by DPAPI CurrentUser. Anyone using the same Windows sign-in can reopen this vault. Windows-protected files need v1.1.1 and the original profile may be necessary to restore them.
+- Settings can create a separate encrypted copy with a new master password or Windows protection. The original remains open. Standard backups keep their original protection.
+- Title bar, caption buttons, sidebar and welcome panel now follow light and dark mode. Added bilingual warnings and regression checks for both modes.
+
 ## [1.1.0](https://github.com/jinjiofficial/JIT-Vault/releases/tag/v1.1.0) — 2026-12-27
 
 ### Added

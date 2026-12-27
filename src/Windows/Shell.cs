@@ -8,6 +8,7 @@ namespace JitVault.Desktop;
 
 internal sealed partial class Shell : Window
 {
+    private readonly Grid bar = new() { Height = 38 };
     private readonly Grid root = new();
     private readonly Border page = new();
     private readonly Border toast = new() { VerticalAlignment = V.Bottom, HorizontalAlignment = H.Center,
@@ -28,16 +29,9 @@ internal sealed partial class Shell : Window
         Title = "JIT VAULT";
         Content = root;
         ExtendsContentIntoTitleBar = true;
-        var bar = new Grid { Height = 38, Background = Navy };
-        var brand = Row(9, Icon("logo", Cyan, 19), Label("JIT VAULT", 13, Ink(0xEDFAFF), 650));
-        brand.Margin = new Thickness(18, 0, 0, 0);
-        bar.Children.Add(brand);
         root.Children.Add(Rows(bar, page));
         root.Children.Add(toast);
         SetTitleBar(bar);
-        var title = AppWindow.TitleBar;
-        title.ButtonBackgroundColor = title.ButtonInactiveBackgroundColor = Navy.Color;
-        title.ButtonForegroundColor = title.ButtonInactiveForegroundColor = Ink(0xE0F4FA).Color;
         var bounds = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         double scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
         int width = Math.Min(bounds.Width, (int)(1140 * scale));
@@ -107,10 +101,29 @@ internal sealed partial class Shell : Window
         { Notify(T("Could not save preferences.", "설정을 저장할 수 없습니다.")); }
     }
 
+    private void ApplyTitleTheme()
+    {
+        var title = AppWindow.TitleBar;
+        bar.Background = BarFill;
+        bar.Children.Clear();
+        var brand = Row(9, Icon("logo", Accent, 19), Label("JIT VAULT", 13, BarText, 650));
+        brand.Margin = new Thickness(18, 0, 0, 0);
+        bar.Children.Add(brand);
+        title.BackgroundColor = title.InactiveBackgroundColor = BarFill.Color;
+        title.ButtonBackgroundColor = title.ButtonInactiveBackgroundColor = BarFill.Color;
+        title.ButtonForegroundColor = title.ForegroundColor = BarText.Color;
+        title.InactiveForegroundColor = title.ButtonInactiveForegroundColor = Muted.Color;
+        title.ButtonHoverBackgroundColor = Tint.Color;
+        title.ButtonHoverForegroundColor = TextInk.Color;
+        title.ButtonPressedBackgroundColor = Line.Color;
+        title.ButtonPressedForegroundColor = TextInk.Color;
+    }
+
     private void Display(FrameworkElement view)
     {
         root.RequestedTheme = dark ? ElementTheme.Dark : ElementTheme.Light;
         root.Background = Paper;
+        ApplyTitleTheme();
         toast.Visibility = Visibility.Collapsed;
         page.Child = view;
         Fade(view);

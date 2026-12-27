@@ -26,6 +26,8 @@ internal sealed partial class Shell
     private SolidColorBrush Tint => Ink(dark ? 0x153E49u : 0xD3F7F9u);
     private SolidColorBrush Danger => Ink(dark ? 0xFF9D9Du : 0xB02A3Cu);
     private static SolidColorBrush Cyan => Ink(0x4BE9F2);
+    private SolidColorBrush BarFill => dark ? Navy : Ink(0xE5F2F6);
+    private SolidColorBrush BarText => dark ? Ink(0xEDFAFF) : TextInk;
     private static SolidColorBrush Navy => Ink(0x092332);
 
     private TextBlock Label(string text, double size = 14, Brush? ink = null, int weight = 400) => new()
@@ -138,20 +140,20 @@ internal sealed partial class Shell
     private Button ButtonFor(string name, string symbol, Action action, string style = "", bool small = false)
     {
         bool primary = style == "primary", nav = style == "nav", active = style == "active";
-        Brush ink = primary ? Navy : nav ? Ink(0xC2D4DE) : active ? Cyan : style == "danger" ? Danger : TextInk;
+        Brush ink = primary ? Navy : nav ? (dark ? Ink(0xC2D4DE) : Ink(0x344D5F)) : active ? Accent : style == "danger" ? Danger : TextInk;
         var panel = Row(10, Icon(symbol, ink));
         if (!small) panel.Children.Add(Label(name, 14, ink, 600));
         var button = new Button
         {
-            Content = panel, Background = primary ? Cyan : active ? Ink(0x114556) :
-                nav || small ? Ink(nav ? 0x092332u : 0x000000u) : Surface,
+            Content = panel, Background = primary ? Cyan : active ? (dark ? Ink(0x114556) : Ink(0xB8ECF1)) :
+                nav ? BarFill : Surface,
             CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(primary || nav || active || small ? 0 : 1),
             BorderBrush = Line, MinHeight = primary ? 44 : 40, Padding = new Thickness(small ? 10 : 15, 9, small ? 10 : 15, 9),
             HorizontalAlignment = H.Stretch, HorizontalContentAlignment = nav || active ? H.Left : H.Center
         };
         if (small && !nav) button.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
-        button.Resources["ButtonBackgroundPointerOver"] = primary ? Ink(0x86F5F7) : nav || active ? Ink(0x163F51) : Tint;
-        button.Resources["ButtonBackgroundPressed"] = primary ? Ink(0x27CDD9) : nav || active ? Ink(0x145463) : Line;
+        button.Resources["ButtonBackgroundPointerOver"] = primary ? Ink(0x86F5F7) : nav || active ? (dark ? Ink(0x163F51) : Ink(0xC8EDF3)) : Tint;
+        button.Resources["ButtonBackgroundPressed"] = primary ? Ink(0x27CDD9) : nav || active ? (dark ? Ink(0x145463) : Ink(0xA9E1E8)) : Line;
         AutomationProperties.SetName(button, name);
         if (small) ToolTipService.SetToolTip(button, name);
         button.Click += (_, _) => action();

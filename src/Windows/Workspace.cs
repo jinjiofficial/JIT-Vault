@@ -28,17 +28,17 @@ internal sealed partial class Shell
         section = target;
         Button Nav(Section value, string symbol) =>
             ButtonFor(Caption(value), symbol, () => ShowPage(value), value == section ? "active" : "nav");
-        var fileName = Label(Path.GetFileNameWithoutExtension(vault.FilePath), 16, Ink(0xF4FBFF), 600);
+        var fileName = Label(Path.GetFileNameWithoutExtension(vault.FilePath), 16, BarText, 600);
         fileName.MaxLines = 2;
         fileName.TextTrimming = TextTrimming.CharacterEllipsis;
         ToolTipService.SetToolTip(fileName, vault.FilePath);
-        var identity = Stack(5, Eyebrow(T("LOCAL VAULT", "로컬 보관함"), Cyan), fileName);
+        var identity = Stack(5, Eyebrow(vault.IsLocal ? T("WINDOWS USER", "Windows 계정 보호") : T("LOCAL VAULT", "로컬 보관함"), Accent), fileName);
         identity.Margin = new Thickness(14, 10, 8, 26);
         var sidebar = Rows(identity, Scroll(Stack(5, Nav(Section.Accounts, "key"), Nav(Section.Generator, "dice"),
             Nav(Section.Activity, "time"), ButtonFor(T("Backup", "백업"), "backup", Backup, "nav"))),
-            Stack(5, Nav(Section.Settings, "settings"), new Border { Height = 1, Background = Ink(0x284858), Margin = new Thickness(8) },
+            Stack(5, Nav(Section.Settings, "settings"), new Border { Height = 1, Background = Line, Margin = new Thickness(8) },
                 ButtonFor(T("Lock vault", "잠그기"), "lock", Lock, "nav")));
-        sidebar.Background = Navy;
+        sidebar.Background = BarFill;
         sidebar.Padding = new Thickness(12, 16, 12, 20);
 
         var head = Split(Label(Caption(target), 29, null, 650),
@@ -159,9 +159,15 @@ internal sealed partial class Shell
             Card(Stack(18, Eyebrow(T("SECURITY", "보안"), Accent),
                 Split(Label(T("Automatic lock", "자동 잠금")), Label(T("5 min idle", "미사용 5분 후"), 14, Muted)),
                 Split(Label(T("Clear clipboard", "클립보드 삭제")), Label(T("30 seconds", "30초 후"), 14, Muted)),
-                Split(Label(T("Encryption", "암호화")), Label("Argon2id   /   AES-256-GCM", 14, Muted)),
+                Split(Label(T("Encryption", "암호화")), Label(vault!.IsLocal ? "DPAPI   /   AES-256-GCM" : "Argon2id   /   AES-256-GCM", 14, Muted)),
+                Label(vault.IsLocal
+                    ? T("Backups need this Windows profile. For another PC, make a new copy with a master password.",
+                        "백업도 이 Windows 계정에 연결됩니다. 다른 PC로 옮기려면 마스터 비밀번호가 있는 복사본을 만드세요.")
+                    : T("To change the master password or use Windows protection, create a separate copy.",
+                        "마스터 비밀번호를 바꾸거나 Windows 계정으로 보호하려면 복사본을 만드세요."), 13, Muted),
+                ButtonFor(T("New copy with different protection", "보호 방식을 선택해 복사본 만들기"), "shield", ProtectedCopy),
                 ButtonFor(T("Back up encrypted vault", "암호화된 보관함 백업"), "backup", Backup))),
-            Label("JIT STUDIO     /     JIT VAULT     1.1.0", 12, Muted));
+            Label("JIT STUDIO     /     JIT VAULT     1.1.1", 12, Muted));
         return Scroll(body);
     }
 
